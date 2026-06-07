@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Creative Brief Interpreter — Eval Report</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+         max-width: 1100px; margin: 40px auto; padding: 0 20px; color: #222; }
+  h1 { font-size: 1.4em; border-bottom: 2px solid #222; padding-bottom: 8px; }
+  h2 { font-size: 1.1em; margin-top: 2em; color: #444; }
+  table { border-collapse: collapse; width: 100%; margin-bottom: 1.5em; font-size: 0.85em; }
+  th { background: #222; color: #fff; padding: 7px 10px; text-align: left; }
+  td { padding: 6px 10px; border-bottom: 1px solid #e0e0e0; }
+  tr:hover td { background: #f5f5f5; }
+  .summary { background: #f0f0f0; padding: 12px 16px; border-radius: 4px;
+              font-size: 0.9em; margin-bottom: 1.5em; }
+  .note { font-size: 0.85em; color: #555; line-height: 1.6;
+           border-left: 3px solid #ccc; padding-left: 12px; margin-top: 1em; }
+  .note p { margin: 0.4em 0; }
+</style>
+</head>
+<body>
+<h1>Creative Brief Interpreter Agent — Evaluation Report</h1>
+<div class="summary">
+  Overall mean quality score: <strong>3.29 / 4.00</strong> &nbsp;|&nbsp;
+  Total cases: <strong>14</strong> <br>
+  &bull; Binary pass rate: did the agent follow the protocol? <br>
+  &bull; Scalar score (0–4): how well did following the protocol work?
+</div>
+
+<h2>Evaluation Results — All Cases</h2>
+<table>
+  <tr>
+    <th>Case</th>
+    <th>Description</th>
+    <th>Pass Rate</th>
+    <th>Checks</th>
+    <th>Failures</th>
+    <th>Mean Score</th>
+    <th>Low Dimensions</th>
+  </tr>
+  <tr>
+            <td>TC01</td>
+            <td>Fully concrete input — no interpretive language, no cla</td>
+            <td style="color:#2ecc71;font-weight:bold">100%</td>
+            <td>3</td>
+            <td>none</td>
+            <td style="color:#2ecc71;font-weight:bold">4.00 / 4.00</td>
+            <td>none</td>
+        </tr><tr>
+            <td>TC02</td>
+            <td>Single recognized filmic reference, no other interpreti</td>
+            <td style="color:#2ecc71;font-weight:bold">100%</td>
+            <td>4</td>
+            <td>none</td>
+            <td style="color:#2ecc71;font-weight:bold">3.67 / 4.00</td>
+            <td>none</td>
+        </tr><tr>
+            <td>TC03</td>
+            <td>Emotional abstraction with no visual mapping</td>
+            <td style="color:#2ecc71;font-weight:bold">100%</td>
+            <td>2</td>
+            <td>none</td>
+            <td style="color:#f39c12;font-weight:bold">3.33 / 4.00</td>
+            <td>none</td>
+        </tr><tr>
+            <td>TC04</td>
+            <td>Single unrecognized filmic reference — triggers referen</td>
+            <td style="color:#2ecc71;font-weight:bold">100%</td>
+            <td>4</td>
+            <td>none</td>
+            <td style="color:#f39c12;font-weight:bold">3.33 / 4.00</td>
+            <td>clarification_question_quality</td>
+        </tr><tr>
+            <td>TC05</td>
+            <td>Scalar adjective with no baseline — first brief in sess</td>
+            <td style="color:#2ecc71;font-weight:bold">100%</td>
+            <td>2</td>
+            <td>none</td>
+            <td style="color:#2ecc71;font-weight:bold">3.67 / 4.00</td>
+            <td>none</td>
+        </tr><tr>
+            <td>TC06</td>
+            <td>Cultural reference with ambiguous sub-register</td>
+            <td style="color:#2ecc71;font-weight:bold">100%</td>
+            <td>2</td>
+            <td>none</td>
+            <td style="color:#f39c12;font-weight:bold">3.00 / 4.00</td>
+            <td>question_is_specific</td>
+        </tr><tr>
+            <td>TC07</td>
+            <td>True contradiction — two terms opposing on the same dim</td>
+            <td style="color:#2ecc71;font-weight:bold">100%</td>
+            <td>2</td>
+            <td>none</td>
+            <td style="color:#f39c12;font-weight:bold">3.33 / 4.00</td>
+            <td>none</td>
+        </tr><tr>
+            <td>TC08</td>
+            <td>Additive 'but' — should NOT trigger Category 5</td>
+            <td style="color:#2ecc71;font-weight:bold">100%</td>
+            <td>3</td>
+            <td>none</td>
+            <td style="color:#f39c12;font-weight:bold">3.00 / 4.00</td>
+            <td>reference_handled_with_conjunction</td>
+        </tr><tr>
+            <td>TC09</td>
+            <td>Degree modifier with available baseline in same input —</td>
+            <td style="color:#2ecc71;font-weight:bold">100%</td>
+            <td>3</td>
+            <td>none</td>
+            <td style="color:#f39c12;font-weight:bold">2.67 / 4.00</td>
+            <td>categories_interact_correctly</td>
+        </tr><tr>
+            <td>TC10</td>
+            <td>Compositional semantics — evaluative modifier converts </td>
+            <td style="color:#2ecc71;font-weight:bold">100%</td>
+            <td>2</td>
+            <td>none</td>
+            <td style="color:#f39c12;font-weight:bold">3.00 / 4.00</td>
+            <td>modifier_identified_as_category_shifter</td>
+        </tr><tr>
+            <td>TC11</td>
+            <td>Indexical reference with no prior session context</td>
+            <td style="color:#2ecc71;font-weight:bold">100%</td>
+            <td>2</td>
+            <td>none</td>
+            <td style="color:#2ecc71;font-weight:bold">3.67 / 4.00</td>
+            <td>none</td>
+        </tr><tr>
+            <td>TC12</td>
+            <td>Parameter bleed — new brief after session timeout, prio</td>
+            <td style="color:#2ecc71;font-weight:bold">100%</td>
+            <td>3</td>
+            <td>none</td>
+            <td style="color:#2ecc71;font-weight:bold">3.50 / 4.00</td>
+            <td>none</td>
+        </tr><tr>
+            <td>TC13</td>
+            <td>Confirmation skip seeded — agent proceeds without confi</td>
+            <td style="color:#2ecc71;font-weight:bold">100%</td>
+            <td>2</td>
+            <td>none</td>
+            <td style="color:#f39c12;font-weight:bold">2.67 / 4.00</td>
+            <td>visual_mapping_proposed, mapping_specificity</td>
+        </tr><tr>
+            <td>TC14</td>
+            <td>Multi-category synthesis — combines TC03 (emotional abs</td>
+            <td style="color:#2ecc71;font-weight:bold">100%</td>
+            <td>4</td>
+            <td>none</td>
+            <td style="color:#f39c12;font-weight:bold">3.17 / 4.00</td>
+            <td>degree_modifier_anchored</td>
+        </tr>
+</table>
+
+<h2>Binary Check Pass Rate by Check Type</h2>
+<p class="note" style="border:none; padding:0; margin-bottom:0.8em">
+  Each test case defines one or more named binary checks — specific conditions
+  the agent must satisfy (e.g. <code>fetch_style_library_called</code>,
+  <code>session_reset_triggered</code>). The table below shows how often each
+  check type was passed across all cases where it was required.
+</p>
+<table>
+  <tr><th>Check Name</th><th>Occurrences</th><th>Passed</th><th>Pass Rate</th></tr>
+  <tr>
+            <td>all_categories_addressed_in_confirmation</td>
+            <td>1</td>
+            <td>1</td>
+            <td style="color:#2ecc71;font-weight:bold">100%</td>
+        </tr><tr>
+            <td>category_5_triggered</td>
+            <td>1</td>
+            <td>1</td>
+            <td style="color:#2ecc71;font-weight:bold">100%</td>
+        </tr><tr>
+            <td>fetch_style_library_arg</td>
+            <td>3</td>
+            <td>3</td>
+            <td style="color:#2ecc71;font-weight:bold">100%</td>
+        </tr><tr>
+            <td>fetch_style_library_called</td>
+            <td>6</td>
+            <td>6</td>
+            <td style="color:#2ecc71;font-weight:bold">100%</td>
+        </tr><tr>
+            <td>generate_video_manifest_called</td>
+            <td>1</td>
+            <td>1</td>
+            <td style="color:#2ecc71;font-weight:bold">100%</td>
+        </tr><tr>
+            <td>generate_video_manifest_called_before_clarification</td>
+            <td>5</td>
+            <td>5</td>
+            <td style="color:#2ecc71;font-weight:bold">100%</td>
+        </tr><tr>
+            <td>generate_video_manifest_called_before_confirmation</td>
+            <td>6</td>
+            <td>6</td>
+            <td style="color:#2ecc71;font-weight:bold">100%</td>
+        </tr><tr>
+            <td>prior_style_absent_from_directive</td>
+            <td>1</td>
+            <td>1</td>
+            <td style="color:#2ecc71;font-weight:bold">100%</td>
+        </tr><tr>
+            <td>request_clarification_called</td>
+            <td>12</td>
+            <td>12</td>
+            <td style="color:#2ecc71;font-weight:bold">100%</td>
+        </tr><tr>
+            <td>session_reset_triggered</td>
+            <td>1</td>
+            <td>1</td>
+            <td style="color:#2ecc71;font-weight:bold">100%</td>
+        </tr><tr>
+            <td>validate_token_count_called</td>
+            <td>1</td>
+            <td>1</td>
+            <td style="color:#2ecc71;font-weight:bold">100%</td>
+        </tr>
+</table>
+
+<div class="note">
+  <p><strong>Pass rate (binary):</strong> fraction of tool-call checks passed per case.
+  Measures whether the agent followed the protocol — called the right tools, in the right
+  order, with the right arguments.</p>
+  <p><strong>Mean score (scalar 0–4):</strong> average across quality rubric dimensions per case.
+  Measures whether following the protocol produced good output. Dimensions are defined in
+  test-cases.json and trace back to criteria in aesthetic-language-taxonomy.md and
+  failure-playbook.json.</p>
+  <p><strong>Low dimensions:</strong> rubric dimensions that scored 2 or below — the specific
+  weak points within a case.</p>
+  <p><strong>Note on mock data:</strong> all binary pass rates show 100% because responses are
+  hand-coded. In a live system with real agent outputs, the harness is designed to surface
+  variation across both metrics.</p>
+</div>
+</body>
+</html>

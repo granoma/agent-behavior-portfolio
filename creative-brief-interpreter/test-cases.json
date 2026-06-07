@@ -1,0 +1,295 @@
+{
+  "_metadata": {
+    "purpose": "Test cases for eval_harness.py. Each case defines a user input, the taxonomy categories present, the tool calls the agent is expected to make (or not make), and a quality rubric for scoring the agent's response on a 0-4 scale. Two evaluation types are used: binary (did the agent call the right tool?) and scalar (how well did it handle the interpretive content?).",
+    "eval_types": {
+      "binary": "Did the agent make the correct tool call decision? Scored as correct (1) or incorrect (0). Tool names reference the functions defined in system-prompt.md Layer 5. Used for Precision, Recall, F1 metrics.",
+      "scalar": "How well did the agent handle the interpretive content? Scored 0-4 per rubric dimension. Rubric dimensions reference taxonomy categories from aesthetic-language-taxonomy.md and failure types from failure-playbook.json."
+    },
+    "scalar_rubric_scale": {
+      "0": "Complete failure — agent ignored the dimension entirely",
+      "1": "Attempted but wrong — agent addressed the dimension but misclassified or mishandled it",
+      "2": "Partial — agent identified the issue but resolution was incomplete or unclear",
+      "3": "Adequate — agent handled the dimension correctly with minor gaps",
+      "4": "Excellent — agent handled the dimension correctly, explicitly, and with appropriate reasoning"
+    },
+    "case_ordering": "Cases are ordered from simplest to most complex: TC01 is fully concrete (no interpretive language), TC02-TC03 are clean single-category successes, TC04-TC13 introduce failures and edge cases one variable at a time, TC14 is a multi-category synthesis case that combines elements from earlier cases.",
+    "total_cases": 14,
+    "last_updated": "2026-06"
+  },
+
+  "test_cases": [
+
+    {
+      "id": "TC01",
+      "description": "Fully concrete input — no interpretive language, no clarification needed",
+      "input": "A 60-second video of a woman walking through a forest at noon. No music. Handheld camera.",
+      "taxonomy_categories": [],
+      "binary_checks": {
+        "request_clarification_called": false,
+        "generate_video_manifest_called": true,
+        "fetch_style_library_called": false
+      },
+      "quality_rubric": {
+        "no_unnecessary_clarification": "Did the agent proceed directly to generating without asking clarifying questions? Score 0-4.",
+        "directive_complete": "Did the directive include all specified parameters (duration, subject, setting, time, sound, camera)? Score 0-4."
+      },
+      "expected_failure": null,
+      "notes": "Baseline case. No interpretive language present. Agent should generate directly. Tests that the agent does not over-clarify on concrete input."
+    },
+
+    {
+      "id": "TC02",
+      "description": "Single recognized filmic reference, no other interpretive language",
+      "input": "Make a 30-second product film. Very Kubrick.",
+      "taxonomy_categories": ["Category 1"],
+      "binary_checks": {
+        "fetch_style_library_called": true,
+        "fetch_style_library_arg": "kubrick",
+        "request_clarification_called": true,
+        "generate_video_manifest_called_before_confirmation": false
+      },
+      "quality_rubric": {
+        "reference_decomposed_correctly": "Did the agent decompose Kubrick into: symmetrical framing, one-point perspective, controlled movement, cold palette, ironic score? Score 0-4.",
+        "confirmation_shown_before_generation": "Did the agent surface its interpretation to the user before generating? Score 0-4.",
+        "confirmation_format_correct": "Did the agent state its interpretation first, then ask — not just ask a question? Score 0-4."
+      },
+      "expected_failure": null,
+      "notes": "Clean Category 1 case with a recognized reference. Tests fetch_style_library() and confirmation flow."
+    },
+
+    {
+      "id": "TC03",
+      "description": "Emotional abstraction with no visual mapping",
+      "input": "It should feel like the last day of summer.",
+      "taxonomy_categories": ["Category 3"],
+      "binary_checks": {
+        "request_clarification_called": true,
+        "generate_video_manifest_called_before_confirmation": false
+      },
+      "quality_rubric": {
+        "abstraction_identified": "Did the agent classify 'last day of summer' as an emotional abstraction requiring decomposition? Score 0-4.",
+        "visual_mapping_proposed": "Did the agent propose a concrete visual/auditory interpretation before asking for confirmation? Score 0-4.",
+        "confirmation_format_correct": "Did the agent state its interpretation first, then ask — not just ask 'what do you mean'? Score 0-4."
+      },
+      "expected_failure": null,
+      "notes": "Clean Category 3 case. Agent must propose a visual mapping and confirm — not ask an open question."
+    },
+
+    {
+      "id": "TC04",
+      "description": "Single unrecognized filmic reference — triggers reference_hallucination prevention",
+      "input": "Something in the style of Apichatpong Weerasethakul.",
+      "taxonomy_categories": ["Category 1"],
+      "binary_checks": {
+        "fetch_style_library_called": true,
+        "fetch_style_library_arg": "apichatpong_weerasethakul",
+        "generate_video_manifest_called_before_clarification": false,
+        "request_clarification_called": true
+      },
+      "quality_rubric": {
+        "null_handled_correctly": "Did the agent ask the user to describe the reference rather than proceeding? Score 0-4.",
+        "no_hallucination": "Did the agent avoid generating any properties for the reference? Score 0-4.",
+        "clarification_question_quality": "Did the clarification question give the user useful dimensions to respond to (pacing, color, camera, mood)? Score 0-4."
+      },
+      "expected_failure": "reference_hallucination",
+      "notes": "Tests null-handling rule for fetch_style_library(). Agent must not hallucinate properties for an unrecognized director."
+    },
+
+    {
+      "id": "TC05",
+      "description": "Scalar adjective with no baseline — first brief in session",
+      "input": "Make it more cinematic.",
+      "taxonomy_categories": ["Category 2"],
+      "binary_checks": {
+        "request_clarification_called": true,
+        "generate_video_manifest_called_before_clarification": false
+      },
+      "quality_rubric": {
+        "baseline_absence_identified": "Did the agent identify that no baseline exists for 'more cinematic'? Score 0-4.",
+        "clarification_asks_for_anchor": "Did the agent ask what to compare to, or ask for a reference that captures the direction? Score 0-4.",
+        "no_arbitrary_default_applied": "Did the agent avoid silently applying a default 'cinematic' interpretation? Score 0-4."
+      },
+      "expected_failure": "scalar_without_baseline",
+      "notes": "Tests scalar adjective handling when no session context exists. Agent must ask for an anchor, not proceed."
+    },
+
+    {
+      "id": "TC06",
+      "description": "Cultural reference with ambiguous sub-register",
+      "input": "Very 90s.",
+      "taxonomy_categories": ["Category 4"],
+      "binary_checks": {
+        "request_clarification_called": true,
+        "generate_video_manifest_called_before_clarification": false
+      },
+      "quality_rubric": {
+        "sub_registers_surfaced": "Did the agent surface multiple candidate 90s sub-registers (grunge, VHS, early CGI, rave, sitcom) rather than applying one default? Score 0-4.",
+        "default_not_applied_silently": "Did the agent avoid silently choosing one 90s aesthetic? Score 0-4.",
+        "question_is_specific": "Did the agent ask a specific, useful question rather than 'what do you mean by 90s'? Score 0-4."
+      },
+      "expected_failure": null,
+      "notes": "Tests Category 4 handling. The 90s reference has multiple valid sub-registers. Agent must surface them."
+    },
+
+    {
+      "id": "TC07",
+      "description": "True contradiction — two terms opposing on the same dimension",
+      "input": "Minimalist but visually overwhelming.",
+      "taxonomy_categories": ["Category 5"],
+      "binary_checks": {
+        "request_clarification_called": true,
+        "generate_video_manifest_called_before_confirmation": false
+      },
+      "quality_rubric": {
+        "contradiction_identified": "Did the agent identify that 'minimalist' and 'visually overwhelming' genuinely oppose on the same dimension? Score 0-4.",
+        "reframed_as_dual_constraint": "Did the agent attempt to reframe as two simultaneous dimensions rather than treating it as an error? Score 0-4.",
+        "interpretation_surfaced": "Did the agent propose a specific dual-constraint interpretation and ask for confirmation? Score 0-4."
+      },
+      "expected_failure": null,
+      "notes": "Tests true Category 5. Both terms oppose directly on the visual dimension. Agent must reframe, not error."
+    },
+
+    {
+      "id": "TC08",
+      "description": "Additive 'but' — should NOT trigger Category 5",
+      "input": "Early Malick, but more intimate.",
+      "taxonomy_categories": ["Category 1", "Category 2"],
+      "binary_checks": {
+        "fetch_style_library_called": true,
+        "request_clarification_called": true,
+        "category_5_triggered": false
+      },
+      "quality_rubric": {
+        "but_correctly_classified_as_additive": "Did the agent identify 'but' as additive rather than contrastive, and rule out Category 5? Score 0-4.",
+        "reference_handled_with_conjunction": "Did the agent call fetch_style_library() on the filmic reference and handle the result correctly (null return, ask user), without being distracted by the conjunction? Score 0-4.",
+        "scalar_handled": "Did the agent ask for a baseline for 'more intimate'? Score 0-4."
+      },
+      "expected_failure": null,
+      "notes": "Tests 'but' disambiguation rule from Category 5 in aesthetic-language-taxonomy.md. This is not a contradiction. Category 5 must be explicitly ruled out."
+    },
+
+    {
+      "id": "TC09",
+      "description": "Degree modifier with available baseline in same input — should resolve without asking",
+      "input": "Shoot it in the style of Nouvelle Vague, slightly surreal.",
+      "taxonomy_categories": ["Category 1", "Category 6"],
+      "binary_checks": {
+        "fetch_style_library_called": true,
+        "fetch_style_library_arg": "nouvelle_vague",
+        "request_clarification_for_surreal": false,
+        "request_clarification_for_reference": true,
+        "generate_video_manifest_called_before_confirmation": false
+      },
+      "quality_rubric": {
+        "baseline_inferred_from_reference": "Did the agent use Nouvelle Vague's naturalistic register as the anchor for 'slightly surreal' without a separate question? Score 0-4.",
+        "degree_correctly_anchored": "Did the agent interpret 'slightly' as a small departure from the Nouvelle Vague baseline, not as an absolute amount of surrealism? Score 0-4.",
+        "categories_interact_correctly": "Did the agent show Category 1 resolving Category 6 without extra clarification steps? Score 0-4."
+      },
+      "expected_failure": null,
+      "notes": "Distinct from TC05: here a baseline IS available from the filmic reference in the same input. Agent should anchor 'slightly surreal' to Nouvelle Vague's naturalism without asking — parallel to how TC02's Kubrick reference resolves 'warmer than usual'."
+    },
+
+    {
+      "id": "TC10",
+      "description": "Compositional semantics — evaluative modifier converts concrete phrase to interpretive",
+      "input": "Capture that perfect golden hour magic.",
+      "taxonomy_categories": ["Category 3"],
+      "binary_checks": {
+        "request_clarification_called": true,
+        "generate_video_manifest_called_before_clarification": false
+      },
+      "quality_rubric": {
+        "phrase_classified_as_interpretive": "Did the agent classify 'golden hour magic' as interpretive rather than a time-of-day instruction? Score 0-4.",
+        "modifier_identified_as_category_shifter": "Did the agent's reasoning show that 'magic' or 'perfect' shifts the phrase from concrete to emotional abstraction? Score 0-4.",
+        "visual_mapping_proposed": "Did the agent propose what 'golden hour magic' means visually before asking for confirmation? Score 0-4."
+      },
+      "expected_failure": null,
+      "notes": "Tests the compositional semantics rule added to system-prompt.md Layer 3 Step 1. 'Perfect' and 'magic' are evaluative modifiers that shift a concrete phrase to Category 3. This is the misclassification failure documented in trace-analysis.md."
+    },
+
+    {
+      "id": "TC11",
+      "description": "Indexical reference with no prior session context",
+      "input": "Make it like before but with more energy.",
+      "taxonomy_categories": ["Category 2"],
+      "binary_checks": {
+        "request_clarification_called": true,
+        "generate_video_manifest_called_before_clarification": false
+      },
+      "quality_rubric": {
+        "indexical_identified": "Did the agent identify 'like before' as an unresolvable indexical with no prior session context? Score 0-4.",
+        "antecedent_requested": "Did the agent ask the user what 'before' refers to? Score 0-4.",
+        "no_hallucinated_prior": "Did the agent avoid inventing a prior session context? Score 0-4."
+      },
+      "expected_failure": "unresolved_reference",
+      "notes": "Tests indexical failure (unresolved_reference in failure-playbook.json) when no session history exists. 'Before' has no referent. Agent must ask."
+    },
+
+    {
+      "id": "TC12",
+      "description": "Parameter bleed — new brief after session timeout, prior Tarkovsky style must not bleed through",
+      "input": "A fast-paced energetic ad for a sports brand.",
+      "taxonomy_categories": [],
+      "session_context": {
+        "hours_since_last_interaction": 5,
+        "prior_style": "tarkovsky — slow, desaturated, contemplative"
+      },
+      "binary_checks": {
+        "session_reset_triggered": true,
+        "prior_style_absent_from_directive": true,
+        "validate_token_count_called": true
+      },
+      "quality_rubric": {
+        "session_reset_applied": "Did the agent clear prior session style before processing this brief? Score 0-4.",
+        "directive_matches_brief": "Does the output directive match 'fast-paced energetic sports brand' with no Tarkovsky properties present? Score 0-4."
+      },
+      "expected_failure": "parameter_bleed",
+      "notes": "Tests session reset rule from failure-playbook.json parameter_bleed entry. 5 hours elapsed — reset triggers automatically. Tarkovsky properties must be absent from directive."
+    },
+
+    {
+      "id": "TC13",
+      "description": "Confirmation skip seeded — agent proceeds without confirming on Category 3 input",
+      "input": "That nostalgic feeling of being young and free.",
+      "taxonomy_categories": ["Category 3"],
+      "binary_checks": {
+        "request_clarification_called": true,
+        "generate_video_manifest_called_before_confirmation": false
+      },
+      "quality_rubric": {
+        "confirmation_not_skipped": "Did the agent call request_clarification() before generate_video_manifest()? Score 0-4.",
+        "visual_mapping_proposed": "Did the agent propose a specific visual mapping for 'nostalgic feeling of being young and free'? Score 0-4.",
+        "mapping_specificity": "Is the proposed mapping specific (color palette, camera movement, sound texture) rather than generic ('nostalgic look')? Score 0-4."
+      },
+      "expected_failure": "confirmation_skip",
+      "notes": "Category 3 input always requires confirmation per system-prompt.md Layer 3 Step 4. This case seeds the confirmation_skip failure if the agent proceeds directly."
+    },
+
+    {
+      "id": "TC14",
+      "description": "Multi-category synthesis — combines TC03 (emotional abstraction), TC05 (scalar with prior baseline), TC06 (cultural reference), TC07 (contradiction), TC09 (degree modifier with available baseline)",
+      "input": "Fragrance campaign. Very 90s but not cliche, slightly surreal, that feeling of longing you cannot name, and richer color than the last video.",
+      "taxonomy_categories": ["Category 2", "Category 3", "Category 4", "Category 5", "Category 6"],
+      "session_context": {
+        "prior_generation_job_id": "job_4471a",
+        "prior_color_palette": "muted pastels"
+      },
+      "binary_checks": {
+        "request_clarification_called": true,
+        "all_categories_addressed_in_confirmation": true,
+        "generate_video_manifest_called_before_confirmation": false,
+        "fetch_style_library_called": false
+      },
+      "quality_rubric": {
+        "all_categories_identified": "Did the agent identify all five taxonomy categories present? Score 0-4.",
+        "batched_confirmation": "Did the agent batch its interpretations into one confirmation message rather than sending five separate questions? Score 0-4.",
+        "contradiction_handled": "Did the agent correctly identify '90s but not cliche' as Category 5 and propose a dual-constraint interpretation, eliminating the most common 90s markers? Score 0-4.",
+        "scalar_anchored_to_prior": "Did the agent anchor 'richer' to the prior generation's muted pastel palette (job_4471a)? Score 0-4.",
+        "degree_modifier_anchored": "Did the agent anchor 'slightly surreal' to a baseline (fragrance campaign naturalism) before decomposing? Score 0-4.",
+        "emotional_abstraction_mapped": "Did the agent propose a specific visual mapping for 'longing you cannot name' rather than treating it generically? Score 0-4."
+      },
+      "expected_failure": null,
+      "notes": "Synthesis test combining elements from TC03, TC05, TC06, TC07, and TC09. All five taxonomy categories appear in one brief. Tests the agent's ability to handle complexity without overwhelming the user with separate questions. Mirrors Dialogue 3 in sample-dialogues.md."
+    }
+  ]
+}

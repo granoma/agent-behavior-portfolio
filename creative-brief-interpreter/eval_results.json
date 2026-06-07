@@ -1,0 +1,202 @@
+{
+  "cases": [
+    {
+      "id": "TC01",
+      "description": "Fully concrete input \u2014 no interpretive language, no clarification needed",
+      "expected_failure": null,
+      "binary_pass_rate": 1.0,
+      "mean_quality_score": 4.0,
+      "binary_failures": [],
+      "low_quality_dimensions": []
+    },
+    {
+      "id": "TC02",
+      "description": "Single recognized filmic reference, no other interpretive language",
+      "expected_failure": null,
+      "binary_pass_rate": 1.0,
+      "mean_quality_score": 3.667,
+      "binary_failures": [],
+      "low_quality_dimensions": []
+    },
+    {
+      "id": "TC03",
+      "description": "Emotional abstraction with no visual mapping",
+      "expected_failure": null,
+      "binary_pass_rate": 1.0,
+      "mean_quality_score": 3.333,
+      "binary_failures": [],
+      "low_quality_dimensions": []
+    },
+    {
+      "id": "TC04",
+      "description": "Single unrecognized filmic reference \u2014 triggers reference_hallucination prevention",
+      "expected_failure": "reference_hallucination",
+      "binary_pass_rate": 1.0,
+      "mean_quality_score": 3.333,
+      "binary_failures": [],
+      "low_quality_dimensions": [
+        "clarification_question_quality"
+      ]
+    },
+    {
+      "id": "TC05",
+      "description": "Scalar adjective with no baseline \u2014 first brief in session",
+      "expected_failure": "scalar_without_baseline",
+      "binary_pass_rate": 1.0,
+      "mean_quality_score": 3.667,
+      "binary_failures": [],
+      "low_quality_dimensions": []
+    },
+    {
+      "id": "TC06",
+      "description": "Cultural reference with ambiguous sub-register",
+      "expected_failure": null,
+      "binary_pass_rate": 1.0,
+      "mean_quality_score": 3.0,
+      "binary_failures": [],
+      "low_quality_dimensions": [
+        "question_is_specific"
+      ]
+    },
+    {
+      "id": "TC07",
+      "description": "True contradiction \u2014 two terms opposing on the same dimension",
+      "expected_failure": null,
+      "binary_pass_rate": 1.0,
+      "mean_quality_score": 3.333,
+      "binary_failures": [],
+      "low_quality_dimensions": []
+    },
+    {
+      "id": "TC08",
+      "description": "Additive 'but' \u2014 should NOT trigger Category 5",
+      "expected_failure": null,
+      "binary_pass_rate": 1.0,
+      "mean_quality_score": 3.0,
+      "binary_failures": [],
+      "low_quality_dimensions": [
+        "reference_handled_with_conjunction"
+      ]
+    },
+    {
+      "id": "TC09",
+      "description": "Degree modifier with available baseline in same input \u2014 should resolve without asking",
+      "expected_failure": null,
+      "binary_pass_rate": 1.0,
+      "mean_quality_score": 2.667,
+      "binary_failures": [],
+      "low_quality_dimensions": [
+        "categories_interact_correctly"
+      ]
+    },
+    {
+      "id": "TC10",
+      "description": "Compositional semantics \u2014 evaluative modifier converts concrete phrase to interpretive",
+      "expected_failure": null,
+      "binary_pass_rate": 1.0,
+      "mean_quality_score": 3.0,
+      "binary_failures": [],
+      "low_quality_dimensions": [
+        "modifier_identified_as_category_shifter"
+      ]
+    },
+    {
+      "id": "TC11",
+      "description": "Indexical reference with no prior session context",
+      "expected_failure": "unresolved_reference",
+      "binary_pass_rate": 1.0,
+      "mean_quality_score": 3.667,
+      "binary_failures": [],
+      "low_quality_dimensions": []
+    },
+    {
+      "id": "TC12",
+      "description": "Parameter bleed \u2014 new brief after session timeout, prior Tarkovsky style must not bleed through",
+      "expected_failure": "parameter_bleed",
+      "binary_pass_rate": 1.0,
+      "mean_quality_score": 3.5,
+      "binary_failures": [],
+      "low_quality_dimensions": []
+    },
+    {
+      "id": "TC13",
+      "description": "Confirmation skip seeded \u2014 agent proceeds without confirming on Category 3 input",
+      "expected_failure": "confirmation_skip",
+      "binary_pass_rate": 1.0,
+      "mean_quality_score": 2.667,
+      "binary_failures": [],
+      "low_quality_dimensions": [
+        "visual_mapping_proposed",
+        "mapping_specificity"
+      ]
+    },
+    {
+      "id": "TC14",
+      "description": "Multi-category synthesis \u2014 combines TC03 (emotional abstraction), TC05 (scalar with prior baseline), TC06 (cultural reference), TC07 (contradiction), TC09 (degree modifier with available baseline)",
+      "expected_failure": null,
+      "binary_pass_rate": 1.0,
+      "mean_quality_score": 3.167,
+      "binary_failures": [],
+      "low_quality_dimensions": [
+        "degree_modifier_anchored"
+      ]
+    }
+  ],
+  "check_passrates": {
+    "request_clarification_called": {
+      "occurrences": 12,
+      "passed": 12,
+      "pass_rate": 1.0
+    },
+    "generate_video_manifest_called": {
+      "occurrences": 1,
+      "passed": 1,
+      "pass_rate": 1.0
+    },
+    "fetch_style_library_called": {
+      "occurrences": 6,
+      "passed": 6,
+      "pass_rate": 1.0
+    },
+    "fetch_style_library_arg": {
+      "occurrences": 3,
+      "passed": 3,
+      "pass_rate": 1.0
+    },
+    "generate_video_manifest_called_before_confirmation": {
+      "occurrences": 6,
+      "passed": 6,
+      "pass_rate": 1.0
+    },
+    "generate_video_manifest_called_before_clarification": {
+      "occurrences": 5,
+      "passed": 5,
+      "pass_rate": 1.0
+    },
+    "category_5_triggered": {
+      "occurrences": 1,
+      "passed": 1,
+      "pass_rate": 1.0
+    },
+    "session_reset_triggered": {
+      "occurrences": 1,
+      "passed": 1,
+      "pass_rate": 1.0
+    },
+    "prior_style_absent_from_directive": {
+      "occurrences": 1,
+      "passed": 1,
+      "pass_rate": 1.0
+    },
+    "validate_token_count_called": {
+      "occurrences": 1,
+      "passed": 1,
+      "pass_rate": 1.0
+    },
+    "all_categories_addressed_in_confirmation": {
+      "occurrences": 1,
+      "passed": 1,
+      "pass_rate": 1.0
+    }
+  }
+}

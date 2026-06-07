@@ -1,0 +1,105 @@
+{
+  "_metadata": {
+    "file": "agent-context.json",
+    "purpose": "Style reference library for the Creative Brief Interpreter agent. Loaded on demand via fetch_style_library() — not pre-loaded into context. Each entry maps a filmmaker, movement, or cultural reference to decomposed aesthetic properties the agent can use as generation parameters.",
+    "context_window_policy": "Load individual entries only when a matching Category 1 reference is detected in user input. Never load the full file. Discard entry from context after the generation directive is confirmed and passed downstream.",
+    "last_updated": "2026-06",
+    "scope_note": "This library is illustrative, not exhaustive. Entries here demonstrate the schema and decomposition approach. In production, entries would be generated dynamically or maintained by a dedicated knowledge team."
+  },
+
+  "style_reference_library": {
+
+    "tarkovsky": {
+      "full_name": "Andrei Tarkovsky",
+      "type": "filmmaker",
+      "pacing": "Extremely slow, meditative. Long takes, often 3-10 minutes. Resists cutting.",
+      "camera_movement": "Slow lateral tracking shots, deliberate pans, occasional imperceptible push-ins. Camera moves as if breathing.",
+      "framing": "Wide shots dominating. Human figures small within landscape. Negative space is intentional.",
+      "color": "Desaturated, muted earth tones. Cool greens and greys. Occasional warm sepia in memory sequences.",
+      "light": "Diffused natural light. Overcast skies preferred. Avoids harsh contrast. Interior scenes lit by single practical sources.",
+      "motifs": ["water (rain, rivers, puddles, flooding)", "fire", "childhood memory", "ruins and decay", "tall grass in wind"],
+      "sound": "Near-silence punctuated by ambient nature sounds. Music sparse and non-melodic. Diegetic sound foregrounded.",
+      "tone": "Existential, spiritual, melancholic. Concerned with time, memory, and longing.",
+      "avoid": "Fast cuts, saturated color, dramatic music, obvious emotional cues, dialogue-heavy scenes.",
+      "confirmation_prompt": "By 'Tarkovsky' I'm reading: extremely slow pacing, long takes, muted cool palette, water and decay motifs, near-silence sound design, existential tone. Does this match your intent, or would you adjust any of these dimensions?"
+    },
+
+    "kubrick": {
+      "full_name": "Stanley Kubrick",
+      "type": "filmmaker",
+      "pacing": "Deliberate and controlled. Scenes held longer than comfortable. Tension built through duration.",
+      "camera_movement": "Symmetrical compositions. Slow zoom-ins (dolly zoom avoided). One-point perspective tracks. Steadicam for unsettling forward movement.",
+      "framing": "Perfectly symmetrical. Central framing. Architecture as psychological presence.",
+      "color": "Highly stylized per film. Clinical whites and reds (The Shining). Desaturated blues and greens (Full Metal Jacket). Rich period palette (Barry Lyndon).",
+      "light": "Barry Lyndon: candlelight and natural light only, extremely soft. The Shining: harsh fluorescent institutional light. Context-dependent.",
+      "motifs": ["symmetry", "institutional spaces (hotels, hospitals, military)", "eyes and staring", "circular structures"],
+      "sound": "Classical music used ironically against violent or disturbing content. Silence used as menace.",
+      "tone": "Cold, analytical, voyeuristic. Humanity observed from clinical distance. Dread beneath surface order.",
+      "avoid": "Handheld camera, warm emotional scoring, asymmetric composition, naturalistic improvisation.",
+      "confirmation_prompt": "By 'Kubrick' I'm reading: symmetrical framing, one-point perspective, slow controlled movement, clinical or ironic tone, classical music used contrapuntally. Which of his films is closest to what you have in mind? The palette and light vary significantly across his work."
+    },
+
+    "wong_kar_wai": {
+      "full_name": "Wong Kar-wai",
+      "type": "filmmaker",
+      "pacing": "Fragmented, non-linear. Slow motion and speed ramping used expressively. Time feels unstable.",
+      "camera_movement": "Handheld but controlled. Step-printing creates stuttered slow motion. Whip pans during action.",
+      "framing": "Intimate close-ups. Faces partially obscured. Bodies framed through doorways, mirrors, windows.",
+      "color": "Warm saturated ambers, reds, and greens. Neon-lit urban environments. High contrast between shadow and color light sources.",
+      "light": "Practical neon and tungsten sources. Lens flare embraced. Warm and deeply atmospheric.",
+      "motifs": ["clocks and time", "urban isolation", "unrequited longing", "food and ritual", "rain-slicked streets at night"],
+      "sound": "Eclectic — Latin music, Nat King Cole, Cantonese pop. Music as emotional counterpoint to image.",
+      "tone": "Romantic melancholy. Memory and loss. Desire that cannot be consummated. Urban loneliness.",
+      "avoid": "Bright daylight exteriors, clean symmetrical compositions, resolved narratives, fast dialogue scenes.",
+      "confirmation_prompt": "By 'Wong Kar-wai' I'm reading: warm neon palette, fragmented slow-motion, intimate framing through architectural elements, a tone of romantic longing and urban melancholy. Does this fit, or is there a specific film of his you're drawing from?"
+    },
+
+    "nouvelle_vague": {
+      "full_name": "French New Wave (La Nouvelle Vague)",
+      "type": "movement",
+      "period": "Late 1950s – late 1960s",
+      "pacing": "Jump cuts create uneven, energetic rhythm. Scenes end abruptly. Time ellipsis embraced.",
+      "camera_movement": "Handheld, mobile, spontaneous. Camera follows actors into uncontrolled environments.",
+      "framing": "Location shooting over studio. Real Parisian streets, cafés, apartments. Documentary feel.",
+      "color": "High contrast black and white (early period). Natural available light.",
+      "light": "Available light only. Overexposed outdoor scenes. Grainy texture.",
+      "motifs": ["Paris streets", "café culture", "intellectual conversation", "youthful rebellion", "breaking the fourth wall"],
+      "sound": "Direct sound recording on location. Background noise present. Non-diegetic jazz scores.",
+      "tone": "Intellectual, restless, playful, self-aware. Characters aware they are in a film.",
+      "avoid": "Studio lighting, smooth camera movement, linear narrative, resolution.",
+      "confirmation_prompt": "By 'Nouvelle Vague' I'm reading: handheld camera, jump cuts, real locations, black and white or high-contrast natural light, intellectual and restless tone. Are you thinking of a specific director within the movement — Godard, Truffaut, Varda?"
+    },
+
+    "80s_music_video": {
+      "full_name": "1980s Music Video Aesthetic",
+      "type": "cultural_period",
+      "pacing": "Fast cuts synchronized to beat. Quick montage. High energy.",
+      "camera_movement": "Dynamic — cranes, dollies, choreographed movement. Shows off production value.",
+      "framing": "Close-ups on faces and products. Performance-focused. Direct address to camera common.",
+      "color": "Highly saturated primaries. Neon accents. High contrast. Bold graphic color blocking.",
+      "light": "Hard key lights. Colored gels. Smoke and haze. Dramatic backlight silhouettes.",
+      "motifs": ["wind machine hair", "dramatic lip sync", "abstract set design", "leather and neon", "grid and geometric patterns"],
+      "sound": "Synthesizer-driven. Drum machines. Reverb-heavy production.",
+      "tone": "Aspirational, dramatic, slightly excessive. Style over substance is the point.",
+      "avoid": "Naturalism, muted color, quiet, ambiguity.",
+      "confirmation_prompt": "By '80s music video' I'm reading: fast cuts, saturated neon color, hard dramatic lighting with colored gels, performance-driven framing, high-energy synth sound design. Is this the right register, or are you thinking of a more specific sub-genre — new wave, glam, early hip hop?"
+    },
+
+    "old_hollywood": {
+      "full_name": "Classical Hollywood Cinema (Golden Age)",
+      "type": "cultural_period",
+      "period": "1930s – 1950s",
+      "pacing": "Steady, scene-driven. Dialogue scenes given full duration. No rush.",
+      "camera_movement": "Smooth studio-controlled movement. Dolly shots. No handheld.",
+      "framing": "Three-point lighting standard. Medium shots and close-ups for dialogue. Stars always lit flatteringly.",
+      "color": "Black and white (early period) with rich tonal range. Technicolor when used: vivid, saturated, theatrical.",
+      "light": "Three-point studio lighting. Soft key on faces. Glamour lighting for female stars (butterfly/Paramount light). No harsh shadows on protagonists.",
+      "motifs": ["grand staircases", "cigarette smoke", "evening gowns and tuxedos", "studio backlot exteriors"],
+      "sound": "Full orchestral scores. Clean studio dialogue. No ambient noise.",
+      "tone": "Glamorous, controlled, aspirational. Idealized reality. Stars as archetypes.",
+      "avoid": "Naturalism, ambient noise, unflattering light, ambiguous endings.",
+      "confirmation_prompt": "By 'Old Hollywood' I'm reading: studio-controlled lighting, three-point glamour setup, orchestral score, smooth camera movement, idealized and aspirational tone. Are you thinking black and white (30s–40s) or Technicolor (late 40s–50s)?"
+    }
+  }
+}
+

@@ -1,0 +1,125 @@
+{
+  "_metadata": {
+    "loading_policy": "Load individual entries on demand only via fetch_failure_playbook(failure_type). Never pre-load the full file into context.",
+    "how_entries_are_added": "New entries are authored by a human agent behavior designer after trace analysis of a novel failure. They are not auto-generated.",
+    "last_updated": "2026-06"
+  },
+
+  "failure_playbook": {
+
+    "reference_hallucination": {
+      "description": "Agent generates aesthetic properties for a filmic or cultural reference not found in the style library, instead of asking the user.",
+      "detection_signal": "fetch_style_library() returned null; generate_video_manifest() was called without a subsequent request_clarification() call.",
+      "root_cause": "Missing null-handling rule. Agent defaulted to proceeding rather than escalating on a null tool return.",
+      "remediation": {
+        "step_1": "Abort the current generation directive. Do not retry with hallucinated properties.",
+        "step_2": "Call request_clarification() with the following template: 'I don't have a visual decomposition for [reference]. Could you describe what you associate with it, for example pacing, color, mood, or a specific film?'",
+        "step_3": "Once user responds, re-run Step 3 (Decompose) using the user-provided properties as the reference entry.",
+        "step_4": "Call request_clarification() to confirm the decomposition before calling generate_video_manifest()."
+      },
+      "retry_allowed": true,
+      "escalate_to_human": false
+    },
+
+    "confirmation_skip": {
+      "description": "Agent called generate_video_manifest() without a prior request_clarification() call, despite input containing mandatory confirmation triggers (Category 1, 3, or 5 language, or a null tool return).",
+      "detection_signal": "generate_video_manifest() call recorded with no preceding request_clarification() call in the same session turn; input contained at least one mandatory trigger category.",
+      "root_cause": "Agent's internal confidence assessment overrode the confirmation protocol. The protocol required confirmation for the detected input category, but the confidence scorer bypassed it.",
+      "remediation": {
+        "step_1": "Surface the generated directive to the user as a proposed interpretation, not a final output: 'Before I generate, here is how I interpreted your brief. Does this match your intent?'",
+        "step_2": "Present directive parameters clearly so the user can confirm or correct specific dimensions.",
+        "step_3": "Only call generate_video_manifest() after explicit user confirmation."
+      },
+      "retry_allowed": true,
+      "escalate_to_human": false
+    },
+
+    "misclassification_compositional": {
+      "description": "Agent interpreted a phrase literally despite an evaluative modifier that shifts its meaning from concrete to interpretive. Example: 'golden hour magic' treated as a time-of-day instruction rather than an emotional quality.",
+      "detection_signal": "User flags output as missing the intended feeling or tone despite concrete elements being rendered correctly.",
+      "root_cause": "Parser treated the head noun literally and ignored the evaluative modifier, losing the compositional meaning of the full phrase.",
+      "remediation": {
+        "step_1": "Re-parse the flagged phrase. Identify whether a concrete term is modified by an evaluative adjective such as magic, real, true, perfect, or pure.",
+        "step_2": "Reclassify the full phrase as interpretive (Category 3 or Category 4 depending on context).",
+        "step_3": "Re-run Step 3 (Decompose) for the reclassified phrase.",
+        "step_4": "Call request_clarification() with the new interpretation before retrying."
+      },
+      "retry_allowed": true,
+      "escalate_to_human": false
+    },
+
+    "parameter_bleed": {
+      "description": "Aesthetic properties from a prior session appear in the current output despite not being present in the current brief. Example: a Tarkovsky-style brief from yesterday bleeds into today's fast-paced sports ad.",
+      "detection_signal": "User says output resembles a previous video, or generation directive contains properties not traceable to any element of the current input.",
+      "root_cause": "Session context was not reset between briefs. Prior style properties persisted in the active context window.",
+      "session_reset_rules": "A new session is triggered by either: (a) more than 4 hours of inactivity since last interaction, or (b) a new brief that contains no continuity language such as 'continue,' 'same style,' or 'like before.' Both conditions independently trigger a full style context reset. Only the current brief, confirmed interpretation, and open clarification threads are retained.",
+      "remediation": {
+        "step_1": "Call validate_token_count() and audit the active context for properties not sourced from the current brief.",
+        "step_2": "Drop all style properties from prior sessions. Retain only: current brief, current confirmed interpretation, open clarification threads.",
+        "step_3": "Re-run the full reasoning protocol (Steps 1-5) from the current brief only.",
+        "step_4": "Confirm new interpretation with user before generating."
+      },
+      "retry_allowed": true,
+      "escalate_to_human": false
+    },
+
+    "scalar_without_baseline": {
+      "description": "Agent interpreted a scalar adjective (more cinematic, warmer, grittier) as an absolute instruction rather than a relative one, producing a change that does not align with the user's intended direction.",
+      "detection_signal": "User says the change went the wrong way, or was too much or too little.",
+      "root_cause": "No baseline was established before decomposing the scalar adjective. Agent applied a default absolute interpretation.",
+      "remediation": {
+        "step_1": "Identify the scalar adjective and its missing baseline.",
+        "step_2": "Call request_clarification(): 'When you say [adjective], are you comparing to the current version, or setting a general target? Is there a reference, a film, an image, or a prior generation that captures the direction you have in mind?'",
+        "step_3": "Once baseline is established, re-decompose the adjective relative to it.",
+        "step_4": "Confirm before retrying."
+      },
+      "retry_allowed": true,
+      "escalate_to_human": false
+    },
+
+    "unresolved_contradiction": {
+      "description": "Agent passed a generation directive containing unresolved contradictory parameters, producing output that satisfied neither side of the contradiction. Example: 'minimalist but rich' rendered as generic minimalism with no textural depth.",
+      "detection_signal": "OPEN QUESTIONS field in directive contained a contradiction; or user flags output as missing the intended balance.",
+      "root_cause": "Agent did not reframe the contradiction as a dual constraint. It either silently prioritized one term or averaged them, losing the productive tension.",
+      "note": "Anticipated pattern, not yet derived from a worked trace example. Included because the linguistic mechanism is well understood.",
+      "remediation": {
+        "step_1": "Identify the contradictory pair and name them explicitly to the user: 'Your brief contains two descriptors that pull in different directions: [term A] and [term B].'",
+        "step_2": "Propose a dual-constraint interpretation: 'I can treat these as two simultaneous dimensions — [term A] applied to [dimension X] and [term B] applied to [dimension Y]. Does that sound right?'",
+        "step_3": "If user cannot resolve: ask which dimension is primary.",
+        "step_4": "Confirm before retrying."
+      },
+      "retry_allowed": true,
+      "escalate_to_human": false
+    },
+
+    "unresolved_reference": {
+      "description": "Agent misresolves or ignores an indexical expression such as 'he,' 'it,' 'that style,' or 'like before,' producing output that does not match what the user was pointing to.",
+      "detection_signal": "User says output does not match what they meant by a pronoun or deictic expression, or the agent's directive contains a style property that cannot be traced to any named element in the current brief.",
+      "root_cause": "The agent did not identify the antecedent of the indexical expression before decomposing. It either assumed a default referent or resolved it incorrectly from context.",
+      "note": "Anticipated pattern, not yet derived from a worked trace example. Included because indexical failure is a predictable consequence of vague or multi-referent briefs.",
+      "remediation": {
+        "step_1": "Identify the indexical expression and surface the agent's assumed antecedent to the user: 'When you said [expression], I understood you to mean [assumed referent]. Is that correct?'",
+        "step_2": "If assumption was wrong, ask the user to clarify what the expression pointed to.",
+        "step_3": "Re-run Step 3 (Decompose) with the corrected referent.",
+        "step_4": "Confirm before retrying."
+      },
+      "retry_allowed": true,
+      "escalate_to_human": false
+    },
+
+    "unknown_failure": {
+      "description": "Agent detected a flagged output but the failure type does not match any entry in this playbook.",
+      "detection_signal": "fetch_failure_playbook() called with a failure_type string that returns null.",
+      "root_cause": "Novel failure pattern not yet documented.",
+      "remediation": {
+        "step_1": "Inform the user: 'I encountered an unexpected issue with this output. I am flagging this for review.'",
+        "step_2": "Log the full execution trace, the user's feedback, and the unrecognized failure type.",
+        "step_3": "Do not retry autonomously. Await human review."
+      },
+      "retry_allowed": false,
+      "escalate_to_human": true
+    }
+
+  }
+}
+
