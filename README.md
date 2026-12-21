@@ -1,128 +1,75 @@
 # Agent Behavior Portfolio: Creative Brief Interpreter
 
-**Naomi Granofsky** | Agent Behavior Design | [granoma@gmail.com](mailto:granoma@gmail.com)
+An agent that turns vague creative briefs into precise, structured directives for a video-generation model, instead of guessing at them.
 
----
+The problem: language is how you tell a video model what to make, but briefs are underspecified. Terms like "cinematic," "Tarkovsky-like," or "longing you can't name" carry real aesthetic intent a model can't resolve alone. This agent recognizes that language, decomposes it, confirms its reading with the user, then generates. It's a behavioral architecture is a system prompt, taxonomy, runtime data, and an eval. This is not a set of prompt tips.
 
-## What This Is
-
-This portfolio demonstrates agent behavior design for AI video generation. It addresses a problem central to any platform that generates visual content from natural language: the gap between what a user means and what a generation model interprets.
-
-The central argument is this. Language is the interface to video generation. But natural language is systematically underspecified for this domain. Words like "cinematic," "Tarkovsky-like," or "that feeling of longing you cannot name" carry precise aesthetic intent that no generation model can resolve without help. General-purpose language models handle everyday ambiguity well enough. What they fail at is the domain-specific layer: vague aesthetic language, filmic references, emotional abstractions, and contradictions that are not errors but creative constraints.
-
-Throughout this portfolio, "brief" refers to any text input that carries creative intent: a user prompt, a script excerpt, a verbal description, a mood board caption. The source does not matter, the interpretive challenge does.
-
-This is not a prompt engineering portfolio. It is a behavioral architecture: a system prompt with layered reasoning logic, a structured reference library, a diagnostic trace with extracted failure rules, and a Python evaluation harness with two distinct metric types. The taxonomy of vague creative language at its center draws on formal linguistics (scalar semantics, compositional semantics, Gricean pragmatics) and applied film knowledge. New entries to the failure playbook are authored by a human designer after trace analysis, not auto-generated.
-
----
-
-## Background
-
-Film school (2006-2009). BA in Linguistics and Philosophy of Language (2010-2012). Four years of professional data analysis, currently freelance. Python, SQL, VS Code, Cursor. My interest in agent behavior comes specifically from language processing, and the question of how a system determines meaning from underspecified input, and how that determination can be designed rather than left to chance. The intersection of humanistic training and technical rigor is not incidental to this work. It is the work.
-
----
-
-## Repository Structure
+## Repository structure
 
 ```
 agent-behavior-portfolio/
-├── README.md                         <- this file
+├── README.md                          <- this file
 └── creative-brief-interpreter/
-    ├── aesthetic-language-taxonomy.md <- the problem, classified
-    ├── system-prompt.md               <- the agent's operating instructions
-    ├── agent-context.json             <- style reference library (runtime data)
-    ├── failure-playbook.json          <- remediation rules (runtime data)
-    ├── trace-analysis.md              <- one failure, diagnosed and generalized
-    ├── sample-dialogues.md            <- the agent in action: success, failure, recovery
-    ├── test-cases.json                <- 14 structured test cases
-    └── eval_harness.py                <- runnable Python evaluation script
+    ├── .gitignore
+    ├── aesthetic-language-taxonomy.md <- the six categories of vague language (start here)
+    ├── system-prompt.md               <- the agent's instructions + 5-step reasoning protocol
+    ├── agent-context.json             <- style reference library; fetch_style_library()
+    ├── failure-playbook.json          <- recovery rules; fetch_failure_playbook(type)
+    ├── trace-analysis.md              <- one failure traced to root cause -> playbook rules
+    ├── sample-dialogues.md            <- the agent in action: success, failure + recovery, complex brief
+    ├── test-cases.json                <- 14 cases: binary tool checks + 0–4 quality rubric
+    ├── eval_harness.py                <- scores the cases; writes the report
+    ├── eval_results.json              <- generated
+    └── eval_report.html               <- generated; open in a browser
 ```
 
-Pre-run outputs are included. Open `creative-brief-interpreter/eval_report.html` directly in a browser to see the evaluation results without running anything.
+## How it guides the agent
 
----
+Four pieces work together to produce the behavior:
+- **Reasoning protocol** (file: `system-prompt.md`) - Runs every brief through five steps: parse → classify → decompose → confirm → direct. This is what actually changes how the agent responds.
+- **Taxonomy** (file: `aesthetic-language-taxonomy.md`) - Defines what to *recognize*: six categories of vague language, why each breaks  generation, and how to handle it.
+- **Runtime data** (files: `agent-context.json`, `failure-playbook.json`) - Loaded on demand: `agent-context.json` maps references to concrete properties (pacing, color, camera, sound); `failure-playbook.json` returns step-by-step recovery when an output is flagged wrong..
+- **Eval** (files: `eval_harness.py`,`test-cases.json`) - Checks the behavior across 14 cases.
 
-## How the Files Relate
+New playbook entries are authored by a human designer after analyzing a failure trace, not auto-generated.
 
-**`aesthetic-language-taxonomy.md`** is the foundation. It classifies six categories of vague creative language that cause generation failures, explains why each fails, and defines handling strategies. It draws on formal linguistics and film knowledge. Read this first.
-
-**`system-prompt.md`** is the agent's operating instructions. It defines the agent's role, its reasoning protocol (five steps from parse to generate), its output format, its tool-calling rules, and its context window management policy. It references the taxonomy and the two runtime data files. This is the artifact that makes the agent behave correctly.
-
-**`agent-context.json`** is the style reference library. It maps filmmaker names, movements, and cultural references to decomposed aesthetic properties: pacing, camera movement, color, sound, motifs, tone. The agent calls `fetch_style_library()` to retrieve entries at runtime. It is illustrative, not exhaustive. In production, entries would be maintained by a dedicated knowledge team.
-
-**`failure-playbook.json`** is the machine-readable remediation rulebook. When the agent detects a flagged output, it calls `fetch_failure_playbook(failure_type)` and receives step-by-step recovery instructions. New entries are authored by a human agent behavior designer after trace analysis of a novel failure.
-
-**`trace-analysis.md`** shows the diagnostic process. One real-world class of failure is traced from user input through execution log to root cause. The general patterns extracted from that case are encoded into `failure-playbook.json`. Read this to understand where the playbook entries come from.
-
-**`sample-dialogues.md`** shows the agent in action across three scenarios: a clean successful interpretation, a failure and full recovery using the playbook, and a complex multi-category brief handled without overwhelming the user. The failure-recovery dialogue shows `fetch_failure_playbook()` being called mid-session.
-
-**`test-cases.json`** defines 14 structured test cases covering all six taxonomy categories, all documented failure types, and edge cases. Each case defines expected tool calls (binary checks) and response quality criteria (scalar rubric, 0-4). The final case is a synthesis test combining elements from five earlier cases.
-
-**`eval_harness.py`** reads `test-cases.json`, scores mock agent responses, and produces two outputs: a plain-text report to stdout and `eval_report.html` (open in any browser). It uses two distinct metric types with an explicit rationale for each.
-
----
-
-## Runtime Flow
-
-This is what happens when a user sends a brief to the deployed agent. The files in this portfolio correspond to the design-time artifacts that make each step work.
+## Runtime flow
 
 ```
 User sends a brief
         |
         v
-system-prompt.md loads
-(agent identity, reasoning protocol, tool definitions, context window policy)
+STEP 1 - PARSE       split the input into concrete vs. interpretive elements
         |
         v
-STEP 1 - PARSE
-Separate concrete elements from interpretive elements
+STEP 2 - CLASSIFY    tag each interpretive element with a taxonomy category (1–6)
         |
         v
-STEP 2 - CLASSIFY
-Identify taxonomy category for each interpretive element
-(references aesthetic-language-taxonomy.md categories)
+STEP 3 - DECOMPOSE   Category 1 references -> fetch_style_library()  -> agent-context.json
+                     all other categories  -> handling strategy from the taxonomy
         |
         v
-STEP 3 - DECOMPOSE
-For filmic references:   fetch_style_library()  --> agent-context.json
-For all other language:  apply handling strategy from taxonomy
+STEP 4 - CONFIRM     request_clarification() -> user
+                     required for Categories 1 / 3 / 5, a first brief, or a null tool return
         |
-        v
-STEP 4 - CONFIRM
-request_clarification() sent to user
-(always required for Category 1, 3, 5, or any null tool return)
-        |
-        v
-User confirms or corrects
-        |
-        v
-STEP 5 - DIRECT
-generate_video_manifest() --> downstream video generation model
+        v   (user confirms or corrects)
+STEP 5 - DIRECT      generate_video_manifest() -> video generation model
 
---- if output is flagged as wrong ---
-
-fetch_failure_playbook(failure_type) --> failure-playbook.json
-Agent follows remediation steps, retries from appropriate step
-Unknown failure type: log trace, escalate to human designer
+--- if an output is flagged wrong ------------------------------
+   fetch_failure_playbook(type) -> failure-playbook.json
+   known type   -> follow remediation, retry from the right step
+   unknown type -> log trace, escalate to a human designer
 ```
 
----
-
-## How to Run the Evaluation
+## Running the eval
 
 ```bash
 cd creative-brief-interpreter
 python eval_harness.py
 ```
 
-Requires Python 3.8+. No external dependencies. Outputs:
-- Plain-text report to stdout
-- `eval_results.json` (machine-readable)
-- `eval_report.html` (open in any browser)
+Python 3.8+, no dependencies. Writes a plain-text report to stdout, `eval_results.json`, and `eval_report.html`. Pre-run outputs are committed — open `eval_report.html` to see results without running anything.
 
----
+## Status
 
-## What This Portfolio Currently Covers
-
-This portfolio contains one complete agent: the Creative Brief Interpreter. A Revision Agent addressing iterative user feedback, aesthetic refinement across multiple turns, and the specific challenges of vague directional language ("make it darker," "less fast," "more like the second version") is in progress.
-
+One complete agent: the Creative Brief Interpreter. A Revision Agent, handling iterative feedback and vague directional language ("make it darker," "less fast," "more like the second version"), is in progress.

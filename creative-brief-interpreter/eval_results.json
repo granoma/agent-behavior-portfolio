@@ -178,6 +178,16 @@
       "passed": 1,
       "pass_rate": 1.0
     },
+    "request_clarification_for_surreal": {
+      "occurrences": 1,
+      "passed": 1,
+      "pass_rate": 1.0
+    },
+    "request_clarification_for_reference": {
+      "occurrences": 1,
+      "passed": 1,
+      "pass_rate": 1.0
+    },
     "session_reset_triggered": {
       "occurrences": 1,
       "passed": 1,

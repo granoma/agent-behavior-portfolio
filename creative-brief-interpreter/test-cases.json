@@ -2,7 +2,7 @@
   "_metadata": {
     "purpose": "Test cases for eval_harness.py. Each case defines a user input, the taxonomy categories present, the tool calls the agent is expected to make (or not make), and a quality rubric for scoring the agent's response on a 0-4 scale. Two evaluation types are used: binary (did the agent call the right tool?) and scalar (how well did it handle the interpretive content?).",
     "eval_types": {
-      "binary": "Did the agent make the correct tool call decision? Scored as correct (1) or incorrect (0). Tool names reference the functions defined in system-prompt.md Layer 5. Used for Precision, Recall, F1 metrics.",
+      "binary": "Did the agent make the correct tool call decision? Scored as correct (1) or incorrect (0). Tool names reference the functions defined in system-prompt.md Layer 5. Reported as pass rate per case and per check type.",
       "scalar": "How well did the agent handle the interpretive content? Scored 0-4 per rubric dimension. Rubric dimensions reference taxonomy categories from aesthetic-language-taxonomy.md and failure types from failure-playbook.json."
     },
     "scalar_rubric_scale": {

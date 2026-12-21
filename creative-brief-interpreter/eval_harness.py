@@ -148,6 +148,7 @@ MOCK_RESPONSES = {
         "style_library_called": True,
         "style_library_arg": "nouvelle_vague",
         "clarification_for_surreal": False,
+        "clarification_for_reference": True,
         "manifest_called_before_confirmation": False,
         "quality_scores": {
             "baseline_inferred_from_reference": 3,
@@ -281,7 +282,8 @@ def evaluate_binary_checks(case_id: str, binary_checks: dict, mock_response: dic
         "prior_style_absent_from_directive":                   ("prior_style_in_directive", True),
         "validate_token_count_called":                         ("validate_token_count_called", False),
         "all_categories_addressed_in_confirmation":            ("all_categories_addressed", False),
-        "clarification_for_surreal":                           ("clarification_for_surreal", False),
+        "request_clarification_for_surreal":                   ("clarification_for_surreal", False),
+        "request_clarification_for_reference":                 ("clarification_for_reference", False),
         "hallucination_detected":                              ("hallucination_detected", False),
     }
 
@@ -297,16 +299,22 @@ def evaluate_binary_checks(case_id: str, binary_checks: dict, mock_response: dic
             ))
             continue
 
-        if check_name in check_map:
-            response_key, invert = check_map[check_name]
-            raw_actual = mock_response.get(response_key, False)
-            actual = (not raw_actual) if invert else raw_actual
-            results.append(BinaryResult(
-                case_id=case_id,
-                check_name=check_name,
-                expected=bool(expected_value),
-                actual=bool(actual)
-            ))
+        if check_name not in check_map:
+            raise ValueError(
+                f"{case_id}: unrecognized binary check '{check_name}'. "
+                f"Add it to check_map (and provide the matching field in MOCK_RESPONSES) "
+                f"so it is scored rather than silently skipped."
+            )
+
+        response_key, invert = check_map[check_name]
+        raw_actual = mock_response.get(response_key, False)
+        actual = (not raw_actual) if invert else raw_actual
+        results.append(BinaryResult(
+            case_id=case_id,
+            check_name=check_name,
+            expected=bool(expected_value),
+            actual=bool(actual)
+        ))
 
     return results
 
